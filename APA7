@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Reference Manager | APA 7</title>
+    <style>
+        /* --- General & Fonts --- */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
+        :root {
+            --primary-color: #007bff;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --text-color: #495057;
+            --border-color: #dee2e6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Slightly stronger shadow */
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* --- CHANGE: Added a colorful gradient background --- */
+            background: linear-gradient(to right top, #d1e4f6, #f2d1f6);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2em;
+            min-height: 100vh;
+        }
+
+        /* --- Main Container --- */
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.9); /* Slightly transparent background for effect */
+            backdrop-filter: blur(10px);
+            padding: 2.5em;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1em;
+            margin-bottom: 1.5em;
+            /* --- CHANGE: Centered the header text --- */
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--dark-color);
+            font-size: 1.75em;
+            margin: 0;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 1em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease-in-out;
+        }
+        
+        .btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.2);
+        }
+
+        .btn-danger {
+            background-color: transparent;
+            color: var(--danger-color);
+        }
+        .btn-danger:hover {
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        .btn-success:hover {
+            background-color: #1e7e34;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+        }
+
+        /* --- Reference Cards --- */
+        #references-container {
+            display: grid;
+            gap: 1.5em;
+        }
+
+        .reference-block {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            padding: 1.5em;
+            border-radius: var(--border-radius);
+            transition: box-shadow 0.2s ease-in-out;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reference-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1em;
+        }
+        
+        .reference-block-header select {
+            flex-grow: 1;
+            margin-right: 1em;
+        }
+
+        /* --- Form Elements --- */
+        .form-group {
+            margin-bottom: 1em;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: .5em;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+        }
+
+        /* --- Output Section --- */
+        .citation-output {
+            margin-top: 2em;
+            padding: 1.5em;
+            border: 1px solid var(--border-color);
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+        }
+        
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .output-header h2 {
+            font-size: 1.25em;
+            margin: 0;
+            color: var(--dark-color);
+        }
+        
+        .output-header .btn {
+            padding: 5px 10px;
+            font-size: 0.85em;
+        }
+
+        #formattedCitations {
+            list-style-type: none;
+            padding-left: 0;
+            margin-top: 1em;
+        }
+
+        #formattedCitations li {
+            margin-bottom: 0.75em;
+            line-height: 1.6;
+            padding-left: 1.5em;
+            text-indent: -1.5em;
+        }
+        
+        /* --- Empty State --- */
+        #empty-state {
+            text-align: center;
+            padding: 3em 1em;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius);
+            margin: 1.5em 0;
+        }
+
+        #empty-state p {
+            color: #6c757d;
+            font-size: 1.1em;
+            margin: 0;
+        }
+        
+        /* --- Footer --- */
+        .page-footer {
+            margin-top: 2em;
+            padding-top: 1.5em;
+            border-top: 1px solid var(--border-color);
+            /* --- CHANGE: Used flexbox to align buttons --- */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1em; /* Adds space between the buttons */
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Reference Manager</h1>
+            </header>
+
+        <main>
+            <div id="references-container"></div>
+            <div id="empty-state">
+                <p>Click "Add Reference" to get started! 📚</p>
+            </div>
+        </main>
+
+        <footer class="page-footer">
+            <button id="add-reference" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                Add Reference
+            </button>
+            <button id="generate-citations-btn" class="btn btn-success">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" /></svg>
+                Generate Reference List
+            </button>
+        </footer>
+
+        <div id="citationOutput" class="citation-output" style="display:none;">
+            <div class="output-header">
+                <h2>Generated Reference List</h2>
+                <button id="copy-btn" class="btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5-.124m7.5 10.375h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m9.375 2.25c.621 0 1.125.504 1.125 1.125v3.375c0 .621-.504 1.125-1.125 1.125h-3.375a1.125 1.125 0 01-1.125-1.125v-3.375c0-.621.504-1.125 1.125-1.125h3.375z" /></svg>
+                    Copy
+                </button>
+            </div>
+            <ul id="formattedCitations"></ul>
+        </div>
+    </div>
+
+    <script>
+        const addReferenceBtn = document.getElementById('add-reference');
+        const generateBtn = document.getElementById('generate-citations-btn');
+        const referencesContainer = document.getElementById('references-container');
+        const citationOutput = document.getElementById('citationOutput');
+        const formattedCitationsList = document.getElementById('formattedCitations');
+        const copyBtn = document.getElementById('copy-btn');
+        const emptyState = document.getElementById('empty-state');
+
+        const fieldTemplates = {
+            book: `
+                <div class="form-group"><label>Author(s)</label><input type="text" class="author" placeholder="e.g., Smith, J. A."></div>
+                <div class="form-group"><label>Year</label><input type="text" class="year" placeholder="e.g., 2020"></div>
+                <div class="form-group"><label>Title of work</label><input type="text" class="title" placeholder="e.g., The principles of psychology"></div>
+                <div class="form-group"><label>Publisher</label><input type="text" class="publisher" placeholder="e.g., Academic Press"></div>
+            `,
+            journal: `
+                <div class="form-group"><label>Author(s)</label><input type="text" class="author" placeholder="e.g., Smith, J. A., & Johnson, B. C."></div>
+                <div class="form-group"><label>Year</label><input type="text" class="year" placeholder="e.g., 2020"></div>
+                <div class="form-group"><label>Title of article</label><input type="text" class="title" placeholder="e.g., The effects of sleep deprivation"></div>
+                <div class="form-group"><label>Title of Periodical</label><input type="text" class="journalName" placeholder="e.g., Journal of Sleep Research"></div>
+                <div class="form-group"><label>Volume</label><input type="text" class="volume" placeholder="e.g., 29"></div>
+                <div class="form-group"><label>Issue</label><input type="text" class="issue" placeholder="e.g., 4"></div>
+                <div class="form-group"><label>Pages</label><input type="text" class="pages" placeholder="e.g., 123-145"></div>
+                <div class="form-group"><label>DOI</label><input type="text" class="doi" placeholder="e.g., 10.1111/jsr.12999"></div>
+            `,
+            website: `
+                <div class="form-group"><label>Author or Group Name</label><input type="text" class="author" placeholder="e.g., American Psychological Association"></div>
+                <div class="form-group"><label>Year</label><input type="text" class="year" placeholder="e.g., 2020"></div>
+                <div class="form-group"><label>Month</label><input type="text" class="month" placeholder="e.g., July"></div>
+                <div class="form-group"><label>Day</label><input type="text" class="day" placeholder="e.g., 21"></div>
+                <div class="form-group"><label>Title of page</label><input type="text" class="title" placeholder="e.g., APA Style"></div>
+                <div class="form-group"><label>Site Name</label><input type="text" class="siteName" placeholder="e.g., APA Style"></div>
+                <div class="form-group"><label>URL</label><input type="text" class="url" placeholder="e.g., https://apastyle.apa.org/"></div>
+            `,
+            report: `
+                <div class="form-group"><label>Author or Group Name</label><input type="text" class="author" placeholder="e.g., National Institute of Mental Health"></div>
+                <div class="form-group"><label>Year</label><input type="text" class="year" placeholder="e.g., 2020"></div>
+                <div class="form-group"><label>Title of report</label><input type="text" class="title" placeholder="e.g., Strategic plan for research"></div>
+                <div class="form-group"><label>Report Number</label><input type="text" class="reportNumber" placeholder="e.g., NIH Publication No. 20-MH-8118"></div>
+                <div class="form-group"><label>Publisher</label><input type="text" class="publisher" placeholder="e.g., U.S. Department of Health and Human Services"></div>
+                <div class="form-group"><label>URL</label><input type="text" class="url" placeholder="e.g., https://www.nimh.nih.gov/about/..."></div>
+            `
+        };
+
+        const updateEmptyState = () => {
+            emptyState.style.display = referencesContainer.children.length > 0 ? 'none' : 'block';
+        };
+
+        const addReferenceBlock = () => {
+            const referenceId = 'ref-' + Date.now();
+            const referenceBlock = document.createElement('div');
+            referenceBlock.className = 'reference-block';
+            referenceBlock.id = referenceId;
+            referenceBlock.innerHTML = `
+                <div class="reference-block-header">
+                    <select class="source-type">
+                        <option value="">-- Select a Source Type --</option>
+                        <option value="book">Book</option>
+                        <option value="journal">Journal Article</option>
+                        <option value="website">Website</option>
+                        <option value="report">Report</option>
+                    </select>
+                    <button class="btn btn-danger remove-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+                    </button>
+                </div>
+                <div class="citation-form"></div>
+            `;
+            referencesContainer.appendChild(referenceBlock);
+            updateEmptyState();
+        };
+
+        const showFields = (selectElement) => {
+            const sourceType = selectElement.value;
+            const citationForm = selectElement.closest('.reference-block').querySelector('.citation-form');
+            citationForm.innerHTML = fieldTemplates[sourceType] || '';
+        };
+
+        const generateAllCitations = () => {
+            const referenceBlocks = document.querySelectorAll('.reference-block');
+            let allCitations = [];
+
+            referenceBlocks.forEach(block => {
+                const sourceType = block.querySelector('.source-type').value;
+                const getInputValue = (selector) => block.querySelector(selector) ? block.querySelector(selector).value.trim() : '';
+                let citation = '';
+
+                if (sourceType === 'book') {
+                    const [author, year, title, publisher] = ['.author', '.year', '.title', '.publisher'].map(getInputValue);
+                    if (author && year && title && publisher) {
+                        citation = `${author} (${year}). <i>${title}</i>. ${publisher}.`;
+                    }
+                } else if (sourceType === 'journal') {
+                    const [author, year, title, journalName, volume, issue, pages, doi] = ['.author', '.year', '.title', '.journalName', '.volume', '.issue', '.pages', '.doi'].map(getInputValue);
+                    if (author && year && title && journalName && volume) {
+                        citation = `${author} (${year}). ${title}. <i>${journalName}</i>, <i>${volume}</i>`;
+                        if (issue) citation += `(${issue})`;
+                        if (pages) citation += `, ${pages}`;
+                        citation += '.';
+                        if (doi) citation += ` https://doi.org/${doi}`;
+                    }
+                } else if (sourceType === 'website') {
+                    const [author, year, month, day, title, siteName, url] = ['.author', '.year', '.month', '.day', '.title', '.siteName', '.url'].map(getInputValue);
+                    if (author && year && title && siteName && url) {
+                        let date = year;
+                        if (month) date += `, ${month}`;
+                        if (day) date += ` ${day}`;
+                        citation = `${author} (${date}). <i>${title}</i>. ${siteName}. Retrieved from ${url}`;
+                    }
+                } else if (sourceType === 'report') {
+                     const [author, year, title, reportNumber, publisher, url] = ['.author', '.year', '.title', '.reportNumber', '.publisher', '.url'].map(getInputValue);
+                    if (author && year && title && publisher) {
+                        citation = `${author} (${year}). <i>${title}</i>`;
+                        if (reportNumber) citation += ` (${reportNumber})`;
+                        citation += `. ${publisher}.`;
+                        if (url) citation += ` ${url}`;
+                    }
+                }
+                if (citation) allCitations.push(citation);
+            });
+
+            formattedCitationsList.innerHTML = '';
+            if (allCitations.length > 0) {
+                allCitations.sort((a, b) => a.localeCompare(b));
+                allCitations.forEach(cit => {
+                    const listItem = document.createElement('li');
+                    listItem.innerHTML = cit;
+                    formattedCitationsList.appendChild(listItem);
+                });
+                citationOutput.style.display = 'block';
+            } else {
+                citationOutput.style.display = 'none';
+                alert('Please add and properly fill out at least one reference to generate a list.');
+            }
+        };
+        
+        const copyToClipboard = () => {
+            const textToCopy = formattedCitationsList.innerText;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                copyBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    Copied!
+                `;
+                setTimeout(() => {
+                    copyBtn.innerHTML = `
+                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5-.124m7.5 10.375h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m9.375 2.25c.621 0 1.125.504 1.125 1.125v3.375c0 .621-.504 1.125-1.125 1.125h-3.375a1.125 1.125 0 01-1.125-1.125v-3.375c0-.621.504-1.125 1.125-1.125h3.375z" /></svg>
+                       Copy
+                    `;
+                }, 2000);
+            });
+        };
+
+        // Event Listeners
+        addReferenceBtn.addEventListener('click', addReferenceBlock);
+        generateBtn.addEventListener('click', generateAllCitations);
+        copyBtn.addEventListener('click', copyToClipboard);
+
+        // Event Delegation for dynamic elements
+        referencesContainer.addEventListener('change', e => {
+            if (e.target.classList.contains('source-type')) {
+                showFields(e.target);
+            }
+        });
+
+        referencesContainer.addEventListener('click', e => {
+            if (e.target.closest('.remove-btn')) {
+                const referenceBlock = e.target.closest('.reference-block');
+                referenceBlock.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => {
+                    referenceBlock.remove();
+                    updateEmptyState();
+                }, 300);
+            }
+        });
+
+        // Initial check
+        updateEmptyState();
+    </script>
+
+</body>
+</html>
